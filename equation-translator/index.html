@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equation Translator – Words, Symbols &amp; Particles</title>
+<meta name="description" content="Practise turning word equations into symbol equations and particle diagrams.">
+<style>
+:root{--bg:#0d0d1f;--bg2:#13132a;--bg3:#1a1a30;--border:#2a2a4a;--border2:#3a3a5a;--text:#e8e8f0;--text2:#9090b0;--blue:#378ADD;--green:#1D9E75;--amber:#BA7517;--red:#D85A30;--sun:#ffd23f}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;min-height:100vh}
+.wrap{max-width:920px;margin:0 auto;padding:16px 16px 48px}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--blue)}
+.hidden{display:none!important}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;background:var(--bg3);border:1px solid var(--border2);border-radius:99px;padding:4px 12px;color:var(--text2)}
+.backlink{font-size:13px;color:var(--text2);text-decoration:none}
+.backlink:hover{color:var(--text)}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.15;margin:10px 0 6px}
+.sub{color:var(--text2);margin-bottom:18px}
+
+/* panels */
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px}
+.panel h2{font-size:17px;margin-bottom:8px}
+details.panel>summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"▾";float:right;color:var(--text2)}
+details.panel[open]>summary::after{content:"▴"}
+details.panel>div.in{margin-top:12px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text2)}
+.legend i{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;border:1.5px solid rgba(255,255,255,.35)}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.def{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:14px}
+.def b{display:block;margin-bottom:2px}
+.def.r b{color:var(--blue)} .def.p b{color:var(--green)} .def.c b{color:var(--amber)} .def.s b{color:var(--red)}
+
+/* level menu */
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.lvl{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px;transition:transform .12s,border-color .12s}
+.lvl:hover,.lvl:focus-visible{transform:translateY(-2px);border-color:var(--blue);outline:none}
+.lvl .ic{font-size:28px;line-height:1}
+.lvl h3{font-size:16px;margin-bottom:2px}
+.lvl p{font-size:13px;color:var(--text2)}
+.lvl .st{margin-top:6px;font-size:15px;letter-spacing:2px;color:var(--sun)}
+.lvl .st .off{color:#3a3a5a}
+
+/* game */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar .lt{font-weight:700;flex:1;min-width:150px}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--bg3);border:1.5px solid var(--border2)}
+.dots i.cur{border-color:var(--blue);box-shadow:0 0 0 2px rgba(55,138,221,.35)}
+.dots i.ok2{background:var(--green);border-color:var(--green)}
+.dots i.ok1{background:var(--amber);border-color:var(--amber)}
+.dots i.rev{background:var(--red);border-color:var(--red)}
+.pts{font-weight:700;color:var(--sun)}
+.sm{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:6px 12px;font-size:14px}
+.sm:hover{border-color:var(--blue)}
+.task{font-size:17px;font-weight:600;margin-bottom:12px}
+.story{background:var(--bg3);border-left:4px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:17px;margin-bottom:12px}
+.weq{font-size:19px;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.weq .n{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:4px 10px}
+.weq .ar{color:var(--sun);font-size:24px}
+.weq .pl{color:var(--text2)}
+.symeq{font-size:24px;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.symeq .ar{color:var(--sun)}
+.symeq .pl{color:var(--text2)}
+.co{color:var(--amber);font-weight:800;margin-right:1px}
+sub{font-size:.62em;color:var(--red);font-weight:800}
+
+/* particle boxes */
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:12px}
+.pair .mid{font-size:30px;color:var(--sun);text-align:center}
+.boxw{text-align:center}
+.boxw .cap{font-size:13px;color:var(--text2);margin-top:4px}
+svg.box{display:block;margin:0 auto;width:100%;height:auto}
+@media (max-width:560px){.pair{grid-template-columns:1fr}.pair .mid{transform:rotate(90deg);height:28px;line-height:28px}}
+
+/* key cards */
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.key{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center}
+.key svg{width:100%;max-width:110px;height:auto;margin:0 auto;display:block}
+.key .kn{font-weight:700;font-size:14px}
+.key .kf{font-size:18px;font-weight:700}
+.key.ok{border-color:var(--green);background:rgba(29,158,117,.12)}
+.key.bad{border-color:var(--red);background:rgba(216,90,48,.12)}
+.tog{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.tog button{flex:1;border:1px solid var(--border2);background:var(--bg2);border-radius:8px;padding:6px 4px;font-size:13px;font-weight:600}
+.tog button.on[data-v=r]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tog button.on[data-v=p]{background:var(--green);border-color:var(--green);color:#fff}
+
+/* steppers */
+.step{display:inline-flex;align-items:center;background:var(--bg3);border:1.5px solid var(--border2);border-radius:10px;overflow:hidden;vertical-align:middle}
+.step button{width:30px;height:34px;background:var(--bg2);border:0;font-size:18px;font-weight:700}
+.step button:hover{background:var(--border)}
+.step .val{min-width:30px;text-align:center;font-weight:800;font-size:18px;color:var(--text)}
+.step.empty .val{color:var(--text2)}
+.step.ok{border-color:var(--green);background:rgba(29,158,117,.2)}
+.step.bad{border-color:var(--red);background:rgba(216,90,48,.2)}
+.step.sm2 button{width:24px;height:28px;font-size:15px}
+.step.sm2 .val{min-width:24px;font-size:15px}
+.fb-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:16px}
+.fb-row .lab{min-width:190px;color:var(--text2)}
+.fbuild{display:inline-flex;align-items:flex-end;gap:2px;font-size:26px;font-weight:800;margin:0 4px}
+.fbuild .e{padding:0 1px}
+.step.cyc{width:30px;height:30px;padding:0;font-weight:800;font-size:16px;color:var(--text);cursor:pointer;border-radius:8px}
+.step.cyc.empty{color:var(--text2)}
+.fbuild{white-space:nowrap}
+.eqrow .it{white-space:nowrap}
+.fbuild .step.cyc{margin-bottom:-8px}
+.fbuild .cs{margin-right:6px;margin-bottom:0}
+.eqrow{display:flex;flex-wrap:wrap;gap:12px 10px;align-items:center;font-size:24px;font-weight:700;margin:14px 0}
+.eqrow .it{display:inline-flex;align-items:center;gap:6px}
+.eqrow .ar{color:var(--sun)} .eqrow .pl{color:var(--text2)}
+.note{font-size:13px;color:var(--text2);margin-top:6px}
+
+/* options */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.opt{background:var(--bg3);border:2px solid var(--border2);border-radius:12px;padding:12px 6px;font-size:24px;font-weight:800}
+.opt:hover{border-color:var(--blue)}
+.opt.on{border-color:var(--blue);background:rgba(55,138,221,.2)}
+.opt.ok{border-color:var(--green);background:rgba(29,158,117,.2)}
+.opt.bad{border-color:var(--red);background:rgba(216,90,48,.2)}
+
+/* builder */
+.build{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media (max-width:640px){.build{grid-template-columns:1fr}}
+.bside{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:10px}
+.bside h4{font-size:14px;margin-bottom:6px;color:var(--text2)}
+.brow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px}
+.brow svg{width:44px;height:44px;flex:none}
+.brow .bn{flex:1;font-weight:600}
+.brow .cnt{min-width:22px;text-align:center;font-weight:800;font-size:18px}
+.brow button{width:34px;height:34px;border-radius:50%;border:1px solid var(--border2);background:var(--bg2);font-size:18px;font-weight:700}
+.brow button:hover{border-color:var(--blue)}
+.brow.bad .cnt{color:var(--red)} .brow.ok .cnt{color:var(--green)}
+
+/* feedback + actions */
+.fb{min-height:24px;margin:10px 0;padding:0;border-radius:10px;font-size:15px}
+.fb.ok{background:rgba(29,158,117,.15);border:1px solid var(--green);padding:10px 12px}
+.fb.bad{background:rgba(216,90,48,.15);border:1px solid var(--red);padding:10px 12px}
+.fb.hint{background:rgba(186,117,23,.15);border:1px solid var(--amber);padding:10px 12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--border2);background:var(--bg3);border-radius:12px;padding:10px 18px;font-weight:700}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{filter:brightness(1.1)}
+.locked{pointer-events:none}
+
+/* results overlay */
+.ov{position:fixed;inset:0;background:rgba(5,5,15,.8);display:grid;place-items:center;padding:16px;z-index:10}
+.ov .card{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:24px;max-width:420px;width:100%;text-align:center}
+.ov .big{font-size:42px;letter-spacing:4px;color:var(--sun);margin:8px 0}
+.ov .big .off{color:#3a3a5a}
+.ov .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+footer{margin-top:28px;text-align:center;color:var(--text2);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HOME ============ -->
+  <section id="home">
+    <div class="top">
+      <span class="badge">⚗️ CHEMISTRY LAB</span>
+      <a class="backlink" href="../">← All simulations</a>
+    </div>
+    <h1>Equation Translator</h1>
+    <p class="sub">Words → symbols → particles. You don't need to predict products: you read the information and translate it.</p>
+
+    <details class="panel" open>
+      <summary>📖 How to read a chemical equation</summary>
+      <div class="in">
+        <div class="weq"><span class="n">methane</span><span class="pl">+</span><span class="n">oxygen</span><span class="ar">→</span><span class="n">carbon dioxide</span><span class="pl">+</span><span class="n">water</span></div>
+        <div class="symeq" id="introSym"></div>
+        <div class="pair"><div class="boxw" id="introB"></div><div class="mid">→</div><div class="boxw" id="introA"></div></div>
+        <div class="legend" id="legend"></div>
+        <div class="defs">
+          <div class="def r"><b>Reactants</b>The substances you start with. They are on the <u>left</u> of the arrow.</div>
+          <div class="def p"><b>Products</b>The new substances that are made. They are on the <u>right</u> of the arrow.</div>
+          <div class="def c"><b>Coefficient (big number in front)</b>How many <u>molecules</u> there are. In 2O₂ there are two O₂ molecules.</div>
+          <div class="def s"><b>Subscript (small number below)</b>How many <u>atoms</u> of that element are in <u>one</u> molecule. In H₂O there are 2 H atoms and 1 O atom.</div>
+        </div>
+        <p class="note">If no number is written, it means 1. Atoms are never created or destroyed: they are just rearranged.</p>
+      </div>
+    </details>
+
+    <h2 style="font-size:18px;margin:6px 0 10px">Choose a level</h2>
+    <div class="levels" id="levels"></div>
+    <footer>Made for curious scientists ✨</footer>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="hidden">
+    <div class="bar">
+      <button class="sm" id="backBtn">← Menu</button>
+      <div class="lt" id="lvTitle"></div>
+      <div class="dots" id="dots"></div>
+      <div class="pts" id="pts">⭐ 0</div>
+    </div>
+    <div class="panel">
+      <div class="task" id="task"></div>
+      <div id="stage"></div>
+      <div class="fb" id="fb" role="status" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn" id="hintBtn">💡 Hint</button>
+        <button class="btn primary" id="checkBtn">Check</button>
+        <button class="btn" id="solveBtn" hidden>Show me the answer</button>
+        <button class="btn primary" id="nextBtn" hidden>Next →</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="ov hidden" id="ov"><div class="card" id="ovCard"></div></div>
+<noscript>This simulation needs JavaScript.</noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- data ---------- */
+const EL={
+  H :{r:9 ,c:'#f1f5f9',t:'#1c1b33',fs:11},
+  C :{r:14,c:'#4b5563',t:'#ffffff',fs:13},
+  O :{r:13,c:'#ef4444',t:'#ffffff',fs:13},
+  N :{r:13,c:'#3b82f6',t:'#ffffff',fs:13},
+  Cl:{r:15,c:'#22c55e',t:'#052e16',fs:12}
+};
+const SP={
+  H2 :{name:'hydrogen',        f:[['H',2]],          atoms:[['H',-11,0],['H',11,0]],            bonds:[[0,1]]},
+  O2 :{name:'oxygen',          f:[['O',2]],          atoms:[['O',-12,0],['O',12,0]],            bonds:[[0,1]]},
+  N2 :{name:'nitrogen',        f:[['N',2]],          atoms:[['N',-12,0],['N',12,0]],            bonds:[[0,1]]},
+  Cl2:{name:'chlorine',        f:[['Cl',2]],         atoms:[['Cl',-14,0],['Cl',14,0]],          bonds:[[0,1]]},
+  H2O:{name:'water',           f:[['H',2],['O',1]],  atoms:[['O',0,-6],['H',-19,10],['H',19,10]],bonds:[[0,1],[0,2]]},
+  CO2:{name:'carbon dioxide',  f:[['C',1],['O',2]],  atoms:[['C',0,0],['O',-27,0],['O',27,0]],  bonds:[[0,1],[0,2]]},
+  CH4:{name:'methane',         f:[['C',1],['H',4]],  atoms:[['C',0,0],['H',0,-24],['H',24,0],['H',0,24],['H',-24,0]],bonds:[[0,1],[0,2],[0,3],[0,4]]},
+  NH3:{name:'ammonia',         f:[['N',1],['H',3]],  atoms:[['N',0,2],['H',-22,16],['H',22,16],['H',0,-24]],bonds:[[0,1],[0,2],[0,3]]},
+  HCl:{name:'hydrogen chloride',f:[['H',1],['Cl',1]],atoms:[['H',-17,0],['Cl',12,0]],           bonds:[[0,1]]},
+  CO :{name:'carbon monoxide', f:[['C',1],['O',1]],  atoms:[['C',-12,0],['O',13,0]],             bonds:[[0,1]]},
+  NO :{name:'nitrogen monoxide',f:[['N',1],['O',1]], atoms:[['N',-12,0],['O',12,0]],             bonds:[[0,1]]}
+};
+Object.values(SP).forEach(s=>{
+  s.half=Math.max.apply(null,s.atoms.map(a=>Math.hypot(a[1],a[2])+EL[a[0]].r));
+});
+/* r = reactants, p = products, each [speciesId, coefficient]. Balanced, simplest ratio. */
+const RX=[
+  {story:'Hydrogen gas burns in oxygen gas. The reaction makes water.',                         r:[['H2',2],['O2',1]],  p:[['H2O',2]]},
+  {story:'Methane is burned in oxygen. The reaction produces carbon dioxide and water.',        r:[['CH4',1],['O2',2]], p:[['CO2',1],['H2O',2]]},
+  {story:'Nitrogen gas and hydrogen gas are heated together and form ammonia.',                 r:[['N2',1],['H2',3]],  p:[['NH3',2]]},
+  {story:'Hydrogen gas reacts with chlorine gas to give hydrogen chloride.',                    r:[['H2',1],['Cl2',1]], p:[['HCl',2]]},
+  {story:'Carbon monoxide reacts with oxygen. The only product is carbon dioxide.',             r:[['CO',2],['O2',1]],  p:[['CO2',2]]},
+  {story:'An electric current is passed through water. It breaks down into hydrogen and oxygen.',r:[['H2O',2]],         p:[['H2',2],['O2',1]]},
+  {story:'In lightning, nitrogen and oxygen from the air react and form nitrogen monoxide.',    r:[['N2',1],['O2',1]],  p:[['NO',2]]}
+];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const SUBD='₀₁₂₃₄₅₆₇₈₉';
+const subT=n=>String(n).split('').map(d=>SUBD[+d]).join('');
+const ftxt=(id,c)=>(c>1?c:'')+SP[id].f.map(x=>x[0]+(x[1]>1?subT(x[1]):'')).join('');
+const fhtml=(id,c)=>(c>1?'<span class="co">'+c+'</span>':'')+SP[id].f.map(x=>x[0]+(x[1]>1?'<sub>'+x[1]+'</sub>':'')).join('');
+const nm=id=>SP[id].name;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffleWith(arr,rnd){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const shuffle=a=>shuffleWith(a,Math.random);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const seed=()=>1+Math.floor(Math.random()*1e6);
+const expand=list=>{const o=[];list.forEach(x=>{for(let i=0;i<x[1];i++)o.push(x[0])});return o};
+function atomsIn(list){const t={};list.forEach(x=>SP[x[0]].f.forEach(e=>{t[e[0]]=(t[e[0]]||0)+e[1]*x[1]}));return t}
+const molCount=list=>list.reduce((s,x)=>s+x[1],0);
+const symText=rx=>rx.r.map(x=>ftxt(x[0],x[1])).join(' + ')+' → '+rx.p.map(x=>ftxt(x[0],x[1])).join(' + ');
+function symHTML(rx){
+  const side=l=>l.map(x=>'<span>'+fhtml(x[0],x[1])+'</span>').join('<span class="pl">+</span>');
+  return side(rx.r)+'<span class="ar">→</span>'+side(rx.p);
+}
+function wordHTML(rx){
+  const side=l=>l.map(x=>'<span class="n">'+nm(x[0])+'</span>').join('<span class="pl">+</span>');
+  return side(rx.r)+'<span class="ar">→</span>'+side(rx.p);
+}
+function rxHalf(rx){return Math.max.apply(null,rx.r.concat(rx.p).map(x=>SP[x[0]].half))}
+
+/* ---------- drawing ---------- */
+function molGroup(id,cx,cy,rot){
+  const s=SP[id];let o='<g transform="translate('+cx.toFixed(1)+' '+cy.toFixed(1)+') rotate('+rot+')">';
+  s.bonds.forEach(b=>{const A=s.atoms[b[0]],B=s.atoms[b[1]];o+='<line x1="'+A[1]+'" y1="'+A[2]+'" x2="'+B[1]+'" y2="'+B[2]+'" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>'});
+  s.atoms.forEach(a=>{const e=EL[a[0]];o+='<circle cx="'+a[1]+'" cy="'+a[2]+'" r="'+e.r+'" fill="'+e.c+'" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>'});
+  s.atoms.forEach(a=>{const e=EL[a[0]];o+='<text transform="translate('+a[1]+' '+a[2]+') rotate('+(-rot)+')" text-anchor="middle" dy=".35em" font-size="'+e.fs+'" font-weight="700" fill="'+e.t+'" font-family="system-ui,sans-serif">'+a[0]+'</text>'});
+  return o+'</g>';
+}
+/* ids: array of species ids (one per molecule). o: {seed, cols, rows, half, keep, norot, scale, placeholder} */
+function boxSVG(ids,o){
+  o=o||{};const sd=o.seed||1;
+  const cols=o.cols||(ids.length<=2?Math.max(1,ids.length):ids.length<=4?2:3);
+  const rows=o.rows||Math.max(1,Math.ceil(ids.length/cols));
+  const half=o.half||Math.max.apply(null,[20].concat(ids.map(i=>SP[i].half)));
+  const cell=Math.round(2*half+12),W=cols*cell,H=rows*cell;
+  const order=o.keep?ids:shuffleWith(ids,mulberry32(sd));
+  let g='';
+  order.forEach((id,i)=>{
+    const r=mulberry32(sd*31+i*977+7);
+    const cx=(i%cols)*cell+cell/2+(r()*2-1)*3,cy=Math.floor(i/cols)*cell+cell/2+(r()*2-1)*3;
+    g+=molGroup(id,cx,cy,o.norot?0:Math.floor(r()*360));
+  });
+  if(!ids.length&&o.placeholder)g='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="#6a6a8a" font-size="14" font-family="system-ui,sans-serif">empty – add molecules</text>';
+  return '<svg class="box" viewBox="0 0 '+W+' '+H+'" style="max-width:'+Math.round(W*(o.scale||1))+'px" role="img" aria-label="Particle diagram"><rect x="1.5" y="1.5" width="'+(W-3)+'" height="'+(H-3)+'" rx="14" fill="#0a0a1a" stroke="#3a3a5a" stroke-width="2"/>'+g+'</svg>';
+}
+const pairHTML=(rx,sd,half)=>{
+  const h=half||rxHalf(rx);
+  return '<div class="pair"><div class="boxw">'+boxSVG(expand(rx.r),{seed:sd,half:h})+'<div class="cap">Before</div></div><div class="mid">→</div><div class="boxw">'+boxSVG(expand(rx.p),{seed:sd+5,half:h})+'<div class="cap">After</div></div></div>';
+};
+const keyCard=(id,showName,showF,cls)=>'<div class="key '+(cls||'')+'" data-id="'+id+'">'+boxSVG([id],{norot:true,keep:true,scale:.9}).replace('class="box"','class="box" style="max-width:110px"')+(showName?'<div class="kn">'+nm(id)+'</div>':'')+(showF?'<div class="kf">'+fhtml(id,1)+'</div>':'')+'</div>';
+
+/* ---------- widgets ---------- */
+function stepper(o){
+  o=o||{};const min=o.min==null?1:o.min,max=o.max==null?9:o.max;let v=null;
+  if(o.small){
+    const b=document.createElement('button');b.type='button';b.className='step cyc empty';b.textContent='?';b.setAttribute('aria-label','subscript: tap to change');
+    const dr=()=>{b.textContent=v==null?'?':v;b.classList.toggle('empty',v==null)};
+    b.onclick=()=>{v=v==null?min:(v>=max?min:v+1);dr();b.classList.remove('ok','bad')};
+    return {el:b,get:()=>v,set:x=>{v=x;dr();b.classList.remove('ok','bad')},mark:ok=>{b.classList.remove('ok','bad');if(ok!=null)b.classList.add(ok?'ok':'bad')}};
+  }
+  const el=document.createElement('span');el.className='step empty'+(o.small?' sm2':'');
+  const dn=document.createElement('button'),up=document.createElement('button'),val=document.createElement('span');
+  dn.type=up.type='button';dn.textContent='−';up.textContent='+';dn.setAttribute('aria-label','decrease');up.setAttribute('aria-label','increase');val.className='val';val.textContent='?';
+  function draw(){val.textContent=v==null?'?':v;el.classList.toggle('empty',v==null)}
+  function clr(){el.classList.remove('ok','bad')}
+  dn.onclick=()=>{v=v==null?min:Math.max(min,v-1);draw();clr()};
+  up.onclick=()=>{v=v==null?min:Math.min(max,v+1);draw();clr()};
+  el.append(dn,val,up);
+  return {el:el,get:()=>v,set:x=>{v=x;draw();clr()},mark:ok=>{clr();if(ok!=null)el.classList.add(ok?'ok':'bad')}};
+}
+/* formula builder: [coef] El [sub] El [sub] */
+function fBuilder(id,withCoef){
+  const el=document.createElement('span');el.className='fbuild';
+  let coef=null;if(withCoef){coef=stepper({min:1,max:9});coef.el.classList.add('cs');el.append(coef.el)}
+  const subs=SP[id].f.map(x=>{const e=document.createElement('span');e.className='e';e.textContent=x[0];const s=stepper({min:1,max:9,small:true});el.append(e,s.el);return s});
+  return {el:el,coef:coef,subs:subs};
+}
+
+/* ---------- level generators: each returns an array of 5 round objects ---------- */
+/* round = {task, hint, build(stage), check()->{ok,msg}, solve()} */
+const pickRx=n=>shuffle(RX).slice(0,n);
+
+/* LEVEL 1 – reactants or products */
+function gen1(){
+  const variants=shuffle(['sentence','arrow','picture','sentence','picture']);
+  return pickRx(5).map((rx,i)=>{
+    const v=variants[i],sd=seed();let cards=[],state={};
+    const subs=rx.r.map(x=>({id:x[0],side:'r'})).concat(rx.p.map(x=>({id:x[0],side:'p'})));
+    const order=v==='arrow'?subs:shuffle(subs);
+    const task={sentence:'Read the sentence. Mark each substance as a <b style="color:var(--blue)">reactant</b> (used up) or a <b style="color:var(--green)">product</b> (made).',
+                arrow:'This is a word equation. Mark each substance as a <b style="color:var(--blue)">reactant</b> or a <b style="color:var(--green)">product</b>.',
+                picture:'The arrow goes from <b>before</b> to <b>after</b>. Look at the pictures and mark each substance as a <b style="color:var(--blue)">reactant</b> or a <b style="color:var(--green)">product</b>.'}[v];
+    const hint={sentence:'Reactants are what you start with. Look for words like "burns", "reacts with", "is heated" – and for products, "makes", "produces", "forms", "gives".',
+                arrow:'Reactants are on the left of the arrow. Products are on the right.',
+                picture:'Find the molecule in the "Before" box and in the "After" box. If it is only in "Before" it is a reactant; if it is only in "After" it is a product.'}[v];
+    return {task:task,hint:hint,
+      build(st){
+        let h='';
+        if(v==='sentence')h+='<div class="story">“'+rx.story+'”</div>';
+        if(v==='arrow')h+='<div class="weq">'+wordHTML(rx)+'</div>';
+        if(v==='picture')h+=pairHTML(rx,sd);
+        h+='<div class="keys">'+order.map(s=>'<div class="key" data-id="'+s.id+'">'+(v==='picture'?boxSVG([s.id],{norot:true,keep:true}).replace('class="box"','class="box" style="max-width:110px"'):'')+'<div class="kn">'+nm(s.id)+'</div><div class="tog"><button type="button" data-v="r">Reactant</button><button type="button" data-v="p">Product</button></div></div>').join('')+'</div>';
+        st.innerHTML=h;cards=[].slice.call(st.querySelectorAll('.key'));
+        cards.forEach(c=>c.querySelectorAll('.tog button').forEach(b=>b.onclick=()=>{state[c.dataset.id]=b.dataset.v;c.classList.remove('ok','bad');c.querySelectorAll('.tog button').forEach(x=>x.classList.toggle('on',x===b))}));
+      },
+      check(){
+        const bad=[],un=[];
+        subs.forEach(s=>{const c=cards.find(k=>k.dataset.id===s.id);const a=state[s.id];if(!a){un.push(s.id);return}c.classList.toggle('ok',a===s.side);c.classList.toggle('bad',a!==s.side);if(a!==s.side)bad.push(s)});
+        if(un.length)return {ok:false,msg:'Mark every substance first ('+un.map(nm).join(', ')+').'};
+        if(bad.length)return {ok:false,msg:'Check again: look at '+bad.map(s=>nm(s.id)).join(' and ')+'. Which side of the reaction is it on?'+''};
+        return {ok:true,msg:'✔ Reactants: '+rx.r.map(x=>nm(x[0])).join(' + ')+'. Products: '+rx.p.map(x=>nm(x[0])).join(' + ')+'.'};
+      },
+      solve(){subs.forEach(s=>{state[s.id]=s.side;const c=cards.find(k=>k.dataset.id===s.id);c.querySelectorAll('.tog button').forEach(x=>x.classList.toggle('on',x.dataset.v===s.side));c.classList.add('ok')})}};
+  });
+}
+
+/* LEVEL 2 – count molecules and atoms */
+function gen2(){
+  const single=Object.keys(SP);
+  const sides=[];RX.forEach(rx=>['r','p'].forEach(s=>{const l=rx[s];if(molCount(l)>=3||(molCount(l)>=2&&l.length>1))sides.push({rx:rx,side:s,list:l})}));
+  const rounds=[];
+  [0,1].forEach(()=>{const id=pick(single),n=2+Math.floor(Math.random()*4);rounds.push(mkCount([[id,n]],'A box of <b>'+nm(id)+'</b>.',null))});
+  shuffle(sides).slice(0,3).forEach(s=>rounds.push(mkCount(s.list,'Everything on the '+(s.side==='r'?'<b>reactant</b>':'<b>product</b>')+' side: '+s.list.map(x=>'<b>'+nm(x[0])+'</b>').join(' + ')+'.',s)));
+  return shuffle(rounds);
+  function mkCount(list,cap){
+    const sd=seed(),ids=expand(list),tot=atomsIn(list),els=Object.keys(tot),mols=molCount(list);let sM,sE={};
+    return {task:'Look at the picture. How many <b>molecules</b> are there, and how many <b>atoms</b> of each element in total?',
+      hint:'Count the molecules first (each separate "ball group" is one molecule). Then count the atoms inside one molecule and multiply — or count every coloured ball of that element.',
+      build(st){
+        st.innerHTML='<div class="boxw">'+boxSVG(ids,{seed:sd,scale:1.1,cols:ids.length>4?3:undefined})+'<div class="cap">'+cap+'</div></div><div id="q"></div>';
+        const q=st.querySelector('#q');
+        const row=(lab,s)=>{const d=document.createElement('div');d.className='fb-row';const l=document.createElement('span');l.className='lab';l.innerHTML=lab;d.append(l,s.el);q.append(d)};
+        sM=stepper({min:0,max:12});row('Molecules (total)',sM);
+        els.forEach(e=>{sE[e]=stepper({min:0,max:30});row('<b>'+e+'</b> atoms (total)',sE[e])});
+      },
+      check(){
+        const wrong=[];let un=false;
+        const t=(s,want,label)=>{if(s.get()==null)un=true;const ok=s.get()===want;s.mark(ok);if(!ok)wrong.push(label)};
+        t(sM,mols,'molecules');els.forEach(e=>t(sE[e],tot[e],e+' atoms'));
+        if(un&&wrong.length===els.length+1)return {ok:false,msg:'Fill in all the numbers first.'};
+        if(wrong.length)return {ok:false,msg:'Not quite — recount: '+wrong.join(', ')+'. Tip: count carefully, one molecule at a time.'};
+        return {ok:true,msg:'✔ '+mols+' molecules. '+els.map(e=>tot[e]+' '+e).join(', ')+' atoms in total.'};
+      },
+      solve(){sM.set(mols);els.forEach(e=>sE[e].set(tot[e]))}};
+  }
+}
+
+/* LEVEL 3 – subscripts & coefficients from a picture */
+function optionsFor(id,n){
+  const f=SP[id].f,base=f.map(x=>x[1]);
+  const mk=(c,subs)=>(c>1?'<span class="co">'+c+'</span>':'')+f.map((x,i)=>x[0]+(subs[i]>1?'<sub>'+subs[i]+'</sub>':'')).join('');
+  const correct=mk(n,base);
+  const cand=[mk(1,base.map(s=>s*n)),mk(1,base.map((s,i)=>i===f.length-1?n:s)),mk(n+1,base),mk(n,base.map((s,i)=>i===0?s+1:s)),mk(n,base.map(s=>s*n))];
+  const uniq=[];cand.forEach(c=>{if(c!==correct&&uniq.indexOf(c)<0)uniq.push(c)});
+  return {correct:correct,opts:shuffle(uniq.slice(0,3).concat([correct]))};
+}
+function gen3(){
+  const ids=Object.keys(SP);
+  const A=id=>{const sd=seed();let fb;return {
+    task:'This is <b>one molecule of '+nm(id)+'</b>. Choose the subscripts to write its formula.',
+    hint:'Count the atoms of each element inside the molecule. Remember: if there is only one atom, the subscript is 1 (and we don\'t write it).',
+    build(st){st.innerHTML='<div class="boxw">'+boxSVG([id],{norot:true,keep:true,scale:1.6})+'<div class="cap">1 molecule of '+nm(id)+'</div></div><div class="eqrow" id="f"></div><p class="note">A subscript of 1 means “no number written”.</p>';fb=fBuilder(id,false);st.querySelector('#f').append(fb.el)},
+    check(){const bad=[];fb.subs.forEach((s,i)=>{const ok=s.get()===SP[id].f[i][1];s.mark(ok);if(!ok)bad.push(SP[id].f[i][0])});
+      if(bad.length)return {ok:false,msg:'Count the '+bad.join(' and ')+' atoms in the molecule again.'};
+      return {ok:true,msg:'✔ '+nm(id)+' = '+ftxt(id,1)+'.'}},
+    solve(){fb.subs.forEach((s,i)=>s.set(SP[id].f[i][1]))}}};
+  const B=(id,n)=>{const sd=seed();let fb;return {
+    task:'Here is a box of <b>'+nm(id)+'</b>. Write it with symbols: choose the <b style="color:var(--amber)">coefficient</b> (how many molecules) and the <b style="color:var(--red)">subscripts</b> (atoms in one molecule).',
+    hint:'Coefficient = how many molecules in the box. Subscripts = how many atoms of each element in ONE molecule.',
+    build(st){st.innerHTML='<div class="boxw">'+boxSVG(expand([[id,n]]),{seed:sd,scale:1.1})+'<div class="cap">'+nm(id)+'</div></div><div class="eqrow" id="f"></div><p class="note">A number of 1 means “nothing written”.</p>';fb=fBuilder(id,true);st.querySelector('#f').append(fb.el)},
+    check(){const c=fb.coef.get()===n;fb.coef.mark(c);const bad=[];fb.subs.forEach((s,i)=>{const ok=s.get()===SP[id].f[i][1];s.mark(ok);if(!ok)bad.push(SP[id].f[i][0])});
+      if(!c||bad.length)return {ok:false,msg:(c?'':'Recount the molecules (coefficient). ')+(bad.length?'Recount the '+bad.join(' and ')+' atoms inside one molecule (subscripts).':'')};
+      return {ok:true,msg:'✔ '+n+' molecule'+(n>1?'s':'')+' of '+nm(id)+' = '+ftxt(id,n)+'.'}},
+    solve(){fb.coef.set(n);fb.subs.forEach((s,i)=>s.set(SP[id].f[i][1]))}}};
+  const C=(id,n)=>{const sd=seed(),o=optionsFor(id,n);let sel=null,btns=[];return {
+    task:'Which symbol formula matches this picture of <b>'+nm(id)+'</b>?',
+    hint:'The big number in front is how many molecules. The small numbers are atoms in one molecule. Don\'t mix them up!',
+    build(st){st.innerHTML='<div class="boxw">'+boxSVG(expand([[id,n]]),{seed:sd,scale:1.1})+'<div class="cap">'+nm(id)+'</div></div><div class="opts" id="o"></div>';
+      const box=st.querySelector('#o');o.opts.forEach(h=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=h;b.onclick=()=>{sel=h;btns.forEach(x=>x.className='opt'+(x===b?' on':''))};btns.push(b);box.append(b)})},
+    check(){if(!sel)return {ok:false,msg:'Pick one of the options.'};const ok=sel===o.correct;btns.forEach(b=>{if(b.classList.contains('on'))b.className='opt '+(ok?'ok':'bad')});
+      return ok?{ok:true,msg:'✔ '+n+' molecules of '+nm(id)+' → '+ftxt(id,n)+'.'}:{ok:false,msg:'Not that one. How many molecules are in the box? And how many atoms in each molecule?'}},
+    solve(){btns.forEach(b=>{b.className='opt'+(b.innerHTML===o.correct?' ok':'')});sel=o.correct}}};
+  const n2=()=>2+Math.floor(Math.random()*3);
+  const rs=[A(pick(ids)),B(pick(ids),1+Math.floor(Math.random()*4)),C(pick(ids),n2()),B(pick(ids),n2()),C(pick(ids),n2())];
+  return rs;
+}
+
+/* shared builder for levels 4 and 6 */
+function eqBuilder(rx,withSubs){
+  const wrap=document.createElement('div');wrap.className='eqrow';const items=[];
+  const add=(l,side)=>l.forEach((x,i)=>{
+    if(i>0){const p=document.createElement('span');p.className='pl';p.textContent='+';wrap.append(p)}
+    const it=document.createElement('span');it.className='it';
+    let coef,subs=[];
+    if(withSubs){const fb=fBuilder(x[0],true);coef=fb.coef;subs=fb.subs;it.append(fb.el)}
+    else{coef=stepper({min:1,max:9});it.append(coef.el);const f=document.createElement('span');f.innerHTML=fhtml(x[0],1);it.append(f)}
+    wrap.append(it);items.push({id:x[0],want:x[1],coef:coef,subs:subs});
+  });
+  add(rx.r);const ar=document.createElement('span');ar.className='ar';ar.textContent='→';wrap.append(ar);add(rx.p);
+  return {el:wrap,items:items};
+}
+function checkEq(items,rx,withSubs){
+  const badC=[],badS=[];let un=false;
+  items.forEach(it=>{
+    const c=it.coef.get();if(c==null)un=true;const ok=c===it.want;it.coef.mark(ok);if(!ok)badC.push(nm(it.id));
+    if(withSubs){let sok=true;it.subs.forEach((s,i)=>{if(s.get()==null)un=true;const o=s.get()===SP[it.id].f[i][1];s.mark(o);if(!o)sok=false});if(!sok)badS.push(nm(it.id))}
+  });
+  if(!badC.length&&!badS.length)return {ok:true,msg:'✔ '+symText(rx)};
+  if(un)return {ok:false,msg:'Fill in every box first.'};
+  let m='';
+  if(badC.length)m+='Recount the molecules (coefficient) of: '+badC.join(', ')+'. ';
+  if(badS.length)m+='Recount the atoms inside ONE molecule (subscripts) of: '+badS.join(', ')+'.';
+  return {ok:false,msg:m};
+}
+function solveEq(items){items.forEach(it=>{it.coef.set(it.want);it.subs.forEach((s,i)=>s.set(SP[it.id].f[i][1]))})}
+const uniqIds=rx=>{const o=[];rx.r.concat(rx.p).forEach(x=>{if(o.indexOf(x[0])<0)o.push(x[0])});return o};
+
+/* LEVEL 4 – picture → coefficients (formulas given) */
+function gen4(){
+  return pickRx(5).map(rx=>{const sd=seed();let eb;return {
+    task:'The formulas are given. Look at the pictures and choose the <b style="color:var(--amber)">coefficient</b> of each substance (how many molecules).',
+    hint:'Find one substance in the key, then count how many of those molecules are in the "Before" box (reactants) or the "After" box (products).',
+    build(st){
+      st.innerHTML='<div class="weq">'+wordHTML(rx)+'</div><div class="keys">'+uniqIds(rx).map(id=>keyCard(id,true,true)).join('')+'</div>'+pairHTML(rx,sd)+'<div id="e"></div><p class="note">A coefficient of 1 means “nothing written” – but you still have to choose 1.</p>';
+      eb=eqBuilder(rx,false);st.querySelector('#e').append(eb.el);
+    },
+    check(){return checkEq(eb.items,rx,false)},solve(){solveEq(eb.items)}}});
+}
+
+/* LEVEL 5 – equation → picture (build the particles) */
+function gen5(){
+  return pickRx(5).map(rx=>{const half=rxHalf(rx);const cnt={};uniqIds(rx).forEach(id=>cnt[id]=0);let st0,boxes={};return {
+    task:'Build the picture! Use the + and − buttons to add the right number of molecules to the <b>Before</b> and <b>After</b> boxes.',
+    hint:'The coefficient (big number) tells you how many molecules to add. The subscripts are already drawn inside each molecule.',
+    build(st){
+      st0=st;
+      st.innerHTML='<div class="weq">'+wordHTML(rx)+'</div><div class="symeq">'+symHTML(rx)+'</div><div class="build"><div class="bside" id="bs-r"><h4>BEFORE (reactants)</h4><div id="bx-r"></div></div><div class="bside" id="bs-p"><h4>AFTER (products)</h4><div id="bx-p"></div></div></div>';
+      [['r',rx.r],['p',rx.p]].forEach(sp=>{
+        const side=sp[0],list=sp[1],bs=st.querySelector('#bs-'+side),box=bs.querySelector('#bx-'+side);boxes[side]=box;
+        list.forEach(x=>{
+          const row=document.createElement('div');row.className='brow';row.dataset.id=x[0];
+          row.innerHTML='<span class="ic">'+boxSVG([x[0]],{norot:true,keep:true,cols:1,rows:1,half:half}).replace('<svg class="box"','<svg class="box"').replace(/style="max-width:\d+px"/,'')+'</span><span class="bn">'+nm(x[0])+' <span style="color:var(--text2)">'+fhtml(x[0],1)+'</span></span><button type="button" aria-label="remove one">−</button><span class="cnt">0</span><button type="button" aria-label="add one">+</button>';
+          const [dn,up]=row.querySelectorAll('button');
+          dn.onclick=()=>{if(cnt[x[0]]>0){cnt[x[0]]--;redraw()}row.classList.remove('ok','bad')};
+          up.onclick=()=>{if(cnt[x[0]]<6){cnt[x[0]]++;redraw()}row.classList.remove('ok','bad')};
+          bs.append(row);
+        });
+      });
+      redraw();
+    },
+    check(){
+      const bad=[];
+      st0.querySelectorAll('.brow').forEach(row=>{
+        const id=row.dataset.id,want=(rx.r.concat(rx.p).find(x=>x[0]===id))[1],ok=cnt[id]===want;
+        row.classList.toggle('ok',ok);row.classList.toggle('bad',!ok);if(!ok)bad.push(nm(id)+': you have '+cnt[id]+', the equation says '+want);
+      });
+      return bad.length?{ok:false,msg:'Compare with the equation → '+bad.join('; ')+'.'}:{ok:true,msg:'✔ '+symText(rx)+' — the picture matches the equation.'};
+    },
+    solve(){rx.r.concat(rx.p).forEach(x=>cnt[x[0]]=x[1]);redraw();st0.querySelectorAll('.brow').forEach(r=>r.classList.add('ok'))}};
+    function redraw(){
+      [['r',rx.r],['p',rx.p]].forEach(sp=>{
+        const ids=[];sp[1].forEach(x=>{for(let i=0;i<cnt[x[0]];i++)ids.push(x[0])});
+        boxes[sp[0]].innerHTML=boxSVG(ids,{seed:3,cols:3,rows:2,half:half,keep:true,placeholder:true});
+      });
+      st0.querySelectorAll('.brow').forEach(r=>r.querySelector('.cnt').textContent=cnt[r.dataset.id]);
+    }
+  });
+}
+
+/* LEVEL 6 – words + picture → full symbol equation */
+function gen6(){
+  return pickRx(5).map(rx=>{const sd=seed();let eb;return {
+    task:'Full translator! Use the word equation and the picture to write the <b>whole symbol equation</b>: coefficients <b style="color:var(--amber)">and</b> subscripts.',
+    hint:'For each substance: (1) find its molecule in the key, (2) count the atoms of each element in ONE molecule → subscripts, (3) count how many of those molecules are in the box → coefficient.',
+    build(st){
+      st.innerHTML='<div class="weq">'+wordHTML(rx)+'</div><div class="keys">'+uniqIds(rx).map(id=>keyCard(id,true,false)).join('')+'</div>'+pairHTML(rx,sd)+'<div id="e"></div><p class="note">The letters on the atoms tell you the element. A number of 1 means “nothing written”, but choose 1 anyway.</p>';
+      eb=eqBuilder(rx,true);st.querySelector('#e').append(eb.el);
+    },
+    check(){return checkEq(eb.items,rx,true)},solve(){solveEq(eb.items)}}});
+}
+
+/* ---------- levels / app ---------- */
+const LEVELS=[
+  {ic:'🔀',title:'Reactants or products?',desc:'Sort substances using a sentence, a word equation and a picture.',gen:gen1},
+  {ic:'🔢',title:'Count the particles',desc:'How many molecules? How many atoms of each element?',gen:gen2},
+  {ic:'🔡',title:'Subscripts & coefficients',desc:'Turn a particle picture into a formula.',gen:gen3},
+  {ic:'🖼️',title:'Picture → equation',desc:'Formulas are given. Choose the coefficients from the drawing.',gen:gen4},
+  {ic:'✏️',title:'Equation → picture',desc:'Build the particles that the equation describes.',gen:gen5},
+  {ic:'🏆',title:'The full translator',desc:'Words + picture → complete symbol equation.',gen:gen6}
+];
+const STARS={};let G=null;
+const stars=n=>'★'.repeat(n)+'<span class="off">'+'★'.repeat(3-n)+'</span>';
+
+function renderHome(){
+  $('#levels').innerHTML=LEVELS.map((l,i)=>'<button class="lvl" type="button" data-i="'+i+'"><span class="ic">'+l.ic+'</span><span><h3>Level '+(i+1)+' · '+l.title+'</h3><p>'+l.desc+'</p><div class="st">'+stars(STARS[i]||0)+'</div></span></button>').join('');
+  $('#levels').querySelectorAll('.lvl').forEach(b=>b.onclick=()=>startLevel(+b.dataset.i));
+}
+function show(id){['home','game'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
+
+function startLevel(i){
+  G={i:i,rounds:LEVELS[i].gen(),k:0,pts:0,res:[],att:0,hint:false,done:false};
+  $('#ov').classList.add('hidden');show('game');load();
+}
+function load(){
+  const r=G.rounds[G.k];G.cur=r;G.att=0;G.hint=false;G.done=false;
+  $('#lvTitle').textContent='Level '+(G.i+1)+' · '+LEVELS[G.i].title;
+  $('#task').innerHTML=r.task;$('#fb').className='fb';$('#fb').innerHTML='';
+  $('#stage').className='';$('#stage').innerHTML='';r.build($('#stage'));
+  $('#checkBtn').hidden=false;$('#nextBtn').hidden=true;$('#solveBtn').hidden=true;$('#hintBtn').hidden=false;
+  dots();
+}
+function dots(){
+  $('#dots').innerHTML=G.rounds.map((_,i)=>'<i class="'+(i===G.k?'cur ':'')+(G.res[i]===2?'ok2':G.res[i]===1?'ok1':G.res[i]===0?'rev':'')+'"></i>').join('');
+  $('#pts').textContent='⭐ '+G.pts;
+}
+function fb(cls,html){const f=$('#fb');f.className='fb '+cls;f.innerHTML=html}
+function finishRound(p){
+  G.done=true;G.res[G.k]=p;G.pts+=p;$('#stage').classList.add('locked');
+  $('#checkBtn').hidden=true;$('#solveBtn').hidden=true;$('#hintBtn').hidden=true;
+  $('#nextBtn').hidden=false;$('#nextBtn').textContent=G.k===G.rounds.length-1?'See results':'Next →';dots();
+}
+$('#checkBtn').onclick=()=>{
+  if(G.done)return;const res=G.cur.check();
+  if(res.ok){finishRound(G.att===0&&!G.hint?2:1);fb('ok',res.msg+(G.res[G.k]===2?' 🎉':''))}
+  else{G.att++;fb('bad',res.msg);if(G.att>=2)$('#solveBtn').hidden=false}
+};
+$('#hintBtn').onclick=()=>{G.hint=true;fb('hint','💡 '+G.cur.hint)};
+$('#solveBtn').onclick=()=>{G.cur.solve();finishRound(0);const r=G.cur.check();fb('ok','Here is the answer. '+(r.msg||''))};
+$('#nextBtn').onclick=()=>{if(G.k<G.rounds.length-1){G.k++;load()}else results()};
+$('#backBtn').onclick=()=>{renderHome();show('home')};
+
+function results(){
+  const max=G.rounds.length*2,s=G.pts>=max-1?3:G.pts>=Math.ceil(max*.6)?2:G.pts>0?1:0;
+  STARS[G.i]=Math.max(STARS[G.i]||0,s);
+  const last=G.i===LEVELS.length-1;
+  $('#ovCard').innerHTML='<h2>Level '+(G.i+1)+' complete!</h2><div class="big">'+stars(s)+'</div><p>'+G.pts+' / '+max+' points</p><p class="note">2 points for a correct answer on the first try (no hint), 1 point otherwise.</p><div class="acts"><button class="btn" id="oRe">Play again</button>'+(last?'':'<button class="btn primary" id="oNx">Next level →</button>')+'<button class="btn" id="oMn">Menu</button></div>';
+  $('#ov').classList.remove('hidden');
+  $('#oRe').onclick=()=>startLevel(G.i);
+  if(!last)$('#oNx').onclick=()=>startLevel(G.i+1);
+  $('#oMn').onclick=()=>{$('#ov').classList.add('hidden');renderHome();show('home')};
+}
+
+/* ---------- intro panel ---------- */
+(function(){
+  const rx=RX[1];
+  $('#introSym').innerHTML=symHTML(rx);
+  $('#introB').innerHTML=boxSVG(expand(rx.r),{seed:11,half:rxHalf(rx)})+'<div class="cap">Before</div>';
+  $('#introA').innerHTML=boxSVG(expand(rx.p),{seed:16,half:rxHalf(rx)})+'<div class="cap">After</div>';
+  $('#legend').innerHTML=Object.keys(EL).map(e=>'<span><i style="background:'+EL[e].c+';color:'+EL[e].t+'">'+e+'</i>'+({H:'hydrogen',C:'carbon',O:'oxygen',N:'nitrogen',Cl:'chlorine'})[e]+'</span>').join('');
+  renderHome();
+})();
+
+/* expose for testing */
+window.__eq={SP:SP,RX:RX,gens:[gen1,gen2,gen3,gen4,gen5,gen6],optionsFor:optionsFor};
+})();
+</script>
+</body>
+</html>

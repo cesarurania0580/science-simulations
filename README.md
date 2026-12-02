@@ -10,6 +10,7 @@ simulation, served at `…/science-simulations/<folder>/`.
 | `paper-parachute/` | Paper Parachute Lab |
 | `motion-graphs/` | Motion Graph Lab (PhysTracker data: runner or rocket) |
 | `conductivity/` | Saltwater Conductivity Lab |
+| `equation-translator/` | Equation Translator (words, symbols and particles) |
 | `yeast/` | Yeast Respiration |
 | `rutherford/` | Rutherford's Gold Foil Experiment |
 | `pressure/` | Crack the Pressure Code (`inquiry.html`, linked from the main page) and the free Deep Dive Pressure Lab (`index.html`) |
