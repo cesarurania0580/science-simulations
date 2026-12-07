@@ -11,6 +11,7 @@ simulation, served at `…/science-simulations/<folder>/`.
 | `motion-graphs/` | Motion Graph Lab (PhysTracker data: runner or rocket) |
 | `conductivity/` | Saltwater Conductivity Lab |
 | `equation-translator/` | Equation Translator (words, symbols and particles) |
+| `soda-sugar/` | Soda Sugar Lab (sugar in drinks from a best-fit line) |
 | `yeast/` | Yeast Respiration |
 | `rutherford/` | Rutherford's Gold Foil Experiment |
 | `pressure/` | Crack the Pressure Code (`inquiry.html`, linked from the main page) and the free Deep Dive Pressure Lab (`index.html`) |
